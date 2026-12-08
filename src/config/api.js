@@ -1,12 +1,19 @@
 import axios from "axios";
 
 import { getCookie, setCookie } from "../utils/cookie";
+import demoAdapter from "../demo/demoAdapter";
+
+// Demo mode: with no backend URL configured (e.g. the GitHub Pages build),
+// requests are answered in the browser by a mock API with sample tours.
+export const IS_DEMO =
+  import.meta.env.VITE_DEMO === "true" || !import.meta.env.VITE_BASE_URL;
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_BASE_URL,
   headers: {
     "Content-Type": "application/json",
   },
+  ...(IS_DEMO && { adapter: demoAdapter }),
 });
 
 api.interceptors.request.use(
@@ -52,6 +59,7 @@ api.interceptors.response.use(
 export default api;
 
 const getNewTokens = async () => {
+  if (IS_DEMO) return; // the demo API never issues refresh tokens
   const refreshToken = getCookie("refreshToken");
   if (!refreshToken) return;
 
